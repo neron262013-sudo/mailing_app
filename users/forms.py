@@ -1,5 +1,5 @@
 from django.contrib.auth.forms import UserCreationForm
-from django.forms import BooleanField
+from django.forms.fields import BooleanField
 
 from users.models import User
 
