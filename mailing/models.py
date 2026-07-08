@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Recipient(models.Model):
@@ -24,3 +25,32 @@ class Message(models.Model):
     class Meta:
         verbose_name = "Сообщение"
         verbose_name_plural = "Сообщения"
+
+
+class Mailing(models.Model):
+    start_time = models.DateTimeField(verbose_name="Стартовое время", help_text="Укажите стартовое время рассылки")
+    end_time = models.DateTimeField(verbose_name="Конечное время", help_text="Укажите время конца рассылки")
+    status = models.CharField(max_length=50, verbose_name="Статус рассылки", help_text="Укажите статус рассылки", default="Создана")
+    message = models.ForeignKey(Message, verbose_name="Сообщение", on_delete=models.CASCADE)
+    recipients = models.ManyToManyField(Recipient, verbose_name="Получатели")
+
+    def __str__(self):
+        return f"Рассылка: {self.message.subject}"
+
+    class Meta:
+        verbose_name = "Рассылка"
+        verbose_name_plural = "Рассылки"
+
+    def update_status(self):
+        now = timezone.now()
+        if now < self.start_time:
+            new_status = "Создана"
+        elif now > self.end_time:
+            new_status = "Завершена"
+        else:
+            new_status = "Запущена"
+
+        if self.status != new_status:
+            self.status = new_status
+            self.save(update_fields=["status"])
+        return self.status

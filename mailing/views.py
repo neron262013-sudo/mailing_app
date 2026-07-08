@@ -1,8 +1,8 @@
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, DeleteView, ListView, UpdateView
 
-from mailing.models import Recipient, Message
-from mailing.forms import RecipientForm, MessageForm
+from mailing.models import Recipient, Message, Mailing
+from mailing.forms import RecipientForm, MessageForm, MailingForm
 
 
 class RecipientListView(ListView):
@@ -16,7 +16,9 @@ class RecipientCreateView(CreateView):
     model = Recipient
     form_class = RecipientForm
     template_name = 'recipient_form.html'
-    success_url = reverse_lazy('mailing:recipient_list')
+
+    def get_success_url(self):
+        return reverse("mailing:recipient_detail", args=[self.object.pk])
 
 
 class RecipientDetailView(DetailView):
@@ -29,7 +31,9 @@ class RecipientUpdateView(UpdateView):
     model = Recipient
     form_class = RecipientForm
     template_name = 'recipient_form.html'
-    success_url = reverse_lazy('mailing:recipient_list')
+
+    def get_success_url(self):
+        return reverse("mailing:recipient_detail", args=[self.object.pk])
 
 
 class RecipientDeleteView(DeleteView):
@@ -49,7 +53,9 @@ class MessageCreateView(CreateView):
     model = Message
     template_name = 'message_form.html'
     form_class = MessageForm
-    success_url = reverse_lazy('mailing:message_list')
+
+    def get_success_url(self):
+        return reverse("mailing:message_detail", args=[self.object.pk])
 
 
 class MessageDetailView(DetailView):
@@ -62,10 +68,54 @@ class MessageUpdateView(UpdateView):
     model = Message
     form_class = MessageForm
     template_name = 'message_form.html'
-    success_url = reverse_lazy('mailing:message_list')
+
+    def get_success_url(self):
+        return reverse("mailing:message_detail", args=[self.object.pk])
 
 
 class MessageDeleteView(DeleteView):
     model = Message
     template_name = 'message_confirm_delete.html'
     success_url = reverse_lazy('mailing:message_list')
+
+
+class MailingListView(ListView):
+    model = Mailing
+    template_name = 'mailing_list.html'
+    context_object_name = 'mailings'
+    ordering = ("id",)
+
+
+class MailingCreateView(CreateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailing_form.html'
+
+    def get_success_url(self):
+        return reverse("mailing:mailing_detail", args=[self.object.pk])
+
+
+class MailingDetailView(DetailView):
+    model = Mailing
+    template_name = 'mailing_detail.html'
+    context_object_name = 'mailing'
+
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset)
+        obj.update_status()  # ← пересчёт и сохранение статуса
+        return obj
+
+
+class MailingUpdateView(UpdateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailing_form.html'
+
+    def get_success_url(self):
+        return reverse("mailing:mailing_detail", args=[self.object.pk])
+
+
+class MailingDeleteView(DeleteView):
+    model = Mailing
+    template_name = 'mailing_confirm_delete.html'
+    success_url = reverse_lazy('mailing:mailing_list')
