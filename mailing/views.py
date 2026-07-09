@@ -1,8 +1,12 @@
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DetailView, DeleteView, ListView, UpdateView
+from django.contrib import messages
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
+from mailing.services import send_mailing
 
 
 class RecipientListView(ListView):
@@ -119,3 +123,16 @@ class MailingDeleteView(DeleteView):
     model = Mailing
     template_name = 'mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailing_list')
+
+
+class MailingSendView(View):
+    def post(self, request, pk):
+        mailing = get_object_or_404(Mailing, pk=pk)
+
+        try:
+            send_mailing(mailing)
+            messages.success(request, "Рассылка успешно выполнена.")
+        except ValueError as error:
+            messages.error(request, str(error))
+
+        return redirect("mailing:mailing_detail", pk=pk)

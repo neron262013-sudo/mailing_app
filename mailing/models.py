@@ -54,3 +54,17 @@ class Mailing(models.Model):
             self.status = new_status
             self.save(update_fields=["status"])
         return self.status
+
+
+class MailingAttempt(models.Model):
+    attempt_time = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=50)
+    server_response = models.TextField(blank=True)
+    mailing = models.ForeignKey(Mailing, related_name="attempts", on_delete=models.CASCADE)
+
+    class Meta:
+        verbose_name = "Попытка"
+        verbose_name_plural = "Попытки"
+
+    def __str__(self):
+        return f"{self.mailing} — {self.status}"
