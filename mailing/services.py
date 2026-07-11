@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
+from django.core.cache import cache
 
 from mailing.models import MailingAttempt, Recipient, Mailing
 
@@ -49,7 +50,9 @@ def send_mailing(mailing):
                 )
             )
 
-    MailingAttempt.objects.bulk_create(attempts)
+    if attempts:
+        MailingAttempt.objects.bulk_create(attempts)
+        clear_statistics_cache()
 
     return attempts
 
@@ -58,6 +61,10 @@ def get_main_statistics():
     """
     Возвращает статистику для главной страницы.
     """
+    cached_statistics = cache.get("main_statistics")
+
+    if cached_statistics is not None:
+        return cached_statistics
 
     now = timezone.now()
 
@@ -81,11 +88,19 @@ def get_main_statistics():
 
     total_recipients = Recipient.objects.count()
 
-    return {
+    statistics = {
         "total_mailings": total_mailings,
         "active_mailings": active_mailings,
         "total_recipients": total_recipients,
     }
+
+    cache.set(
+        "main_statistics",
+        statistics,
+        60 * 5
+    )
+
+    return statistics
 
 
 def get_user_statistics():
@@ -93,14 +108,36 @@ def get_user_statistics():
     Возвращает статистику по рассылкам.
     """
 
+    cached_statistics = cache.get("user_statistics")
+
+    if cached_statistics is not None:
+        return cached_statistics
+
     successful_attempts = MailingAttempt.objects.filter(status="Успешно").count()
 
     failed_attempts = MailingAttempt.objects.filter(status="Не успешно").count()
 
     sent_messages = successful_attempts # Количество отправленных сообщений равно количеству успешных попыток.
 
-    return {
+    statistics = {
         "successful_attempts": successful_attempts,
         "failed_attempts": failed_attempts,
         "sent_messages": sent_messages,
     }
+
+    cache.set(
+        "user_statistics",
+        statistics,
+        60 * 5
+    )
+
+    return statistics
+
+
+def clear_statistics_cache():
+    """
+    Очищает кэш статистики.
+    """
+
+    cache.delete("main_statistics")
+    cache.delete("user_statistics")

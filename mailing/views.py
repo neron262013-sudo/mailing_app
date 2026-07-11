@@ -6,7 +6,7 @@ from django.contrib import messages
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
-from mailing.services import send_mailing, get_main_statistics, get_user_statistics
+from mailing.services import send_mailing, get_main_statistics, get_user_statistics, clear_statistics_cache
 
 
 class RecipientListView(ListView):
@@ -20,6 +20,11 @@ class RecipientCreateView(CreateView):
     model = Recipient
     form_class = RecipientForm
     template_name = 'recipient_form.html'
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_statistics_cache()
+        return response
 
     def get_success_url(self):
         return reverse("mailing:recipient_detail", args=[self.object.pk])
@@ -44,6 +49,11 @@ class RecipientDeleteView(DeleteView):
     model = Recipient
     template_name = 'recipient_confirm_delete.html'
     success_url = reverse_lazy('mailing:recipient_list')
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_statistics_cache()
+        return response
 
 
 class MessageListView(ListView):
@@ -95,6 +105,11 @@ class MailingCreateView(CreateView):
     form_class = MailingForm
     template_name = 'mailing_form.html'
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_statistics_cache()
+        return response
+
     def get_success_url(self):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
 
@@ -115,6 +130,11 @@ class MailingUpdateView(UpdateView):
     form_class = MailingForm
     template_name = 'mailing_form.html'
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_statistics_cache()
+        return response
+
     def get_success_url(self):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
 
@@ -123,6 +143,11 @@ class MailingDeleteView(DeleteView):
     model = Mailing
     template_name = 'mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailing_list')
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        clear_statistics_cache()
+        return response
 
 
 class MailingSendView(View):
@@ -154,4 +179,3 @@ class StatisticsView(TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(get_user_statistics())
         return context
-    
