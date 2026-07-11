@@ -6,7 +6,7 @@ from django.contrib import messages
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
-from mailing.services import send_mailing, get_main_statistics
+from mailing.services import send_mailing, get_main_statistics, get_user_statistics
 
 
 class RecipientListView(ListView):
@@ -145,3 +145,13 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(get_main_statistics())
         return context
+
+
+class StatisticsView(TemplateView):
+    template_name = "statistics.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(get_user_statistics())
+        return context
+    

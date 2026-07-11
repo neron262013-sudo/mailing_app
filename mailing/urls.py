@@ -19,12 +19,14 @@ from .views import (
     MailingDetailView,
     MailingUpdateView,
     HomeView,
+    StatisticsView
 )
 
 app_name = MailingConfig.name
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
+    path("statistics/", StatisticsView.as_view(), name="statistics"),
 
     path("recipient/", RecipientListView.as_view(), name="recipient_list"),
     path("recipient/create/", RecipientCreateView.as_view(), name="recipient_create"),

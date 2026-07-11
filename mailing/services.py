@@ -86,3 +86,21 @@ def get_main_statistics():
         "active_mailings": active_mailings,
         "total_recipients": total_recipients,
     }
+
+
+def get_user_statistics():
+    """
+    Возвращает статистику по рассылкам.
+    """
+
+    successful_attempts = MailingAttempt.objects.filter(status="Успешно").count()
+
+    failed_attempts = MailingAttempt.objects.filter(status="Не успешно").count()
+
+    sent_messages = successful_attempts # Количество отправленных сообщений равно количеству успешных попыток.
+
+    return {
+        "successful_attempts": successful_attempts,
+        "failed_attempts": failed_attempts,
+        "sent_messages": sent_messages,
+    }
