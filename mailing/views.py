@@ -5,20 +5,21 @@ from django.views.generic import CreateView, DetailView, DeleteView, ListView, U
 from django.contrib import messages
 from django.views.decorators.cache import cache_control
 from django.utils.decorators import method_decorator
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
 from mailing.services import send_mailing, get_main_statistics, get_user_statistics, clear_statistics_cache
 
 
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, ListView):
     model = Recipient
     template_name = 'recipient_list.html'
     context_object_name = 'recipients'
     ordering = ("id",)
 
 
-class RecipientCreateView(CreateView):
+class RecipientCreateView(LoginRequiredMixin, CreateView):
     model = Recipient
     form_class = RecipientForm
     template_name = 'recipient_form.html'
@@ -32,13 +33,13 @@ class RecipientCreateView(CreateView):
         return reverse("mailing:recipient_detail", args=[self.object.pk])
 
 
-class RecipientDetailView(DetailView):
+class RecipientDetailView(LoginRequiredMixin, DetailView):
     model = Recipient
     template_name = 'recipient_detail.html'
     context_object_name = 'recipient'
 
 
-class RecipientUpdateView(UpdateView):
+class RecipientUpdateView(LoginRequiredMixin, UpdateView):
     model = Recipient
     form_class = RecipientForm
     template_name = 'recipient_form.html'
@@ -47,7 +48,7 @@ class RecipientUpdateView(UpdateView):
         return reverse("mailing:recipient_detail", args=[self.object.pk])
 
 
-class RecipientDeleteView(DeleteView):
+class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     model = Recipient
     template_name = 'recipient_confirm_delete.html'
     success_url = reverse_lazy('mailing:recipient_list')
@@ -58,14 +59,14 @@ class RecipientDeleteView(DeleteView):
         return response
 
 
-class MessageListView(ListView):
+class MessageListView(LoginRequiredMixin, ListView):
     model = Message
     template_name = 'message_list.html'
     context_object_name = 'messages'
     ordering = ("id",)
 
 
-class MessageCreateView(CreateView):
+class MessageCreateView(LoginRequiredMixin, CreateView):
     model = Message
     template_name = 'message_form.html'
     form_class = MessageForm
@@ -74,13 +75,13 @@ class MessageCreateView(CreateView):
         return reverse("mailing:message_detail", args=[self.object.pk])
 
 
-class MessageDetailView(DetailView):
+class MessageDetailView(LoginRequiredMixin, DetailView):
     model = Message
     template_name = 'message_detail.html'
     context_object_name = 'message'
 
 
-class MessageUpdateView(UpdateView):
+class MessageUpdateView(LoginRequiredMixin, UpdateView):
     model = Message
     form_class = MessageForm
     template_name = 'message_form.html'
@@ -89,20 +90,20 @@ class MessageUpdateView(UpdateView):
         return reverse("mailing:message_detail", args=[self.object.pk])
 
 
-class MessageDeleteView(DeleteView):
+class MessageDeleteView(LoginRequiredMixin, DeleteView):
     model = Message
     template_name = 'message_confirm_delete.html'
     success_url = reverse_lazy('mailing:message_list')
 
 
-class MailingListView(ListView):
+class MailingListView(LoginRequiredMixin, ListView):
     model = Mailing
     template_name = 'mailing_list.html'
     context_object_name = 'mailings'
     ordering = ("id",)
 
 
-class MailingCreateView(CreateView):
+class MailingCreateView(LoginRequiredMixin, CreateView):
     model = Mailing
     form_class = MailingForm
     template_name = 'mailing_form.html'
@@ -116,7 +117,7 @@ class MailingCreateView(CreateView):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
 
 
-class MailingDetailView(DetailView):
+class MailingDetailView(LoginRequiredMixin, DetailView):
     model = Mailing
     template_name = 'mailing_detail.html'
     context_object_name = 'mailing'
@@ -127,7 +128,7 @@ class MailingDetailView(DetailView):
         return obj
 
 
-class MailingUpdateView(UpdateView):
+class MailingUpdateView(LoginRequiredMixin, UpdateView):
     model = Mailing
     form_class = MailingForm
     template_name = 'mailing_form.html'
@@ -141,7 +142,7 @@ class MailingUpdateView(UpdateView):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
 
 
-class MailingDeleteView(DeleteView):
+class MailingDeleteView(LoginRequiredMixin, DeleteView):
     model = Mailing
     template_name = 'mailing_confirm_delete.html'
     success_url = reverse_lazy('mailing:mailing_list')
@@ -152,7 +153,7 @@ class MailingDeleteView(DeleteView):
         return response
 
 
-class MailingSendView(View):
+class MailingSendView(LoginRequiredMixin, View):
     def post(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk)
 
@@ -174,7 +175,7 @@ class HomeView(TemplateView):
         return context
 
 @method_decorator(cache_control(max_age=60), name="dispatch")
-class StatisticsView(TemplateView):
+class StatisticsView(LoginRequiredMixin, TemplateView):
     template_name = "statistics.html"
 
     def get_context_data(self, **kwargs):
