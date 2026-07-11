@@ -3,6 +3,8 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, DetailView, DeleteView, ListView, UpdateView, TemplateView
 from django.contrib import messages
+from django.views.decorators.cache import cache_control
+from django.utils.decorators import method_decorator
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
@@ -162,7 +164,7 @@ class MailingSendView(View):
 
         return redirect("mailing:mailing_detail", pk=pk)
 
-
+@method_decorator(cache_control(max_age=60), name="dispatch")
 class HomeView(TemplateView):
     template_name = "home.html"
 
@@ -171,7 +173,7 @@ class HomeView(TemplateView):
         context.update(get_main_statistics())
         return context
 
-
+@method_decorator(cache_control(max_age=60), name="dispatch")
 class StatisticsView(TemplateView):
     template_name = "statistics.html"
 
