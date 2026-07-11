@@ -1,12 +1,12 @@
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, DetailView, DeleteView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, DeleteView, ListView, UpdateView, TemplateView
 from django.contrib import messages
 
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
-from mailing.services import send_mailing
+from mailing.services import send_mailing, get_main_statistics
 
 
 class RecipientListView(ListView):
@@ -136,3 +136,12 @@ class MailingSendView(View):
             messages.error(request, str(error))
 
         return redirect("mailing:mailing_detail", pk=pk)
+
+
+class HomeView(TemplateView):
+    template_name = "home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(get_main_statistics())
+        return context

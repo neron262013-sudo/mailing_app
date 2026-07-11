@@ -2,7 +2,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from mailing.models import MailingAttempt
+from mailing.models import MailingAttempt, Recipient, Mailing
 
 
 def send_mailing(mailing):
@@ -12,14 +12,17 @@ def send_mailing(mailing):
 
     now = timezone.now()
 
+    # Если не подходит по таймзоне, то ошибка.
     if not (mailing.start_time <= now <= mailing.end_time):
         raise ValueError(f"Рассылку можно сделать не раньше {mailing.start_time} и не позже {mailing.end_time}")
 
     attempts = []
     message = mailing.message
 
+    # Выполняем рассылку.
     for recipient in mailing.recipients.all():
         try:
+            # Сама рассылка.
             response = send_mail(
                 subject=message.subject,
                 message=message.body,
@@ -28,6 +31,7 @@ def send_mailing(mailing):
                 fail_silently=False,
             )
 
+            # Записываем успешную попытку.
             attempts.append(
                 MailingAttempt(
                     mailing=mailing,
@@ -35,7 +39,7 @@ def send_mailing(mailing):
                     server_response=f"Отправлено. Ответ: {response}",
                 )
             )
-
+        # Записываем не успешную попытку.
         except Exception as error:
             attempts.append(
                 MailingAttempt(
@@ -50,4 +54,35 @@ def send_mailing(mailing):
     return attempts
 
 
+def get_main_statistics():
+    """
+    Возвращает статистику для главной страницы.
+    """
 
+    now = timezone.now()
+
+    # Статус рассылки обновляется только при вызове update_status().
+    # Поэтому перед подсчетом статистики обновляем статусы всех рассылок.
+    # Иначе в базе могут остаться устаревшие значения.
+    # Если будет много рассылок, то замедлит выполнение программы.
+    # Тогда можно удалить перебор и удалить status из фильтра.
+    # В этом случае будет фильтровать только по времени.
+    for mailing in Mailing.objects.all():
+        mailing.update_status()
+
+    total_mailings = Mailing.objects.count()
+
+    # Фильтруем объекты по условиям.
+    active_mailings = Mailing.objects.filter(
+        start_time__lte=now,    # less than or equal текущего времени.
+        end_time__gte=now,      # greater than or equal текущего времени.
+        status="Запущена",
+    ).count()
+
+    total_recipients = Recipient.objects.count()
+
+    return {
+        "total_mailings": total_mailings,
+        "active_mailings": active_mailings,
+        "total_recipients": total_recipients,
+    }
