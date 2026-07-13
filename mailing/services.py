@@ -55,7 +55,7 @@ def send_mailing(mailing):
 
     if attempts:
         MailingAttempt.objects.bulk_create(attempts)
-        clear_statistics_cache()
+        clear_statistics_cache(mailing.owner)
 
     return attempts
 
