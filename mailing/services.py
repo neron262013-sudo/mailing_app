@@ -17,6 +17,9 @@ def send_mailing(mailing):
     if not (mailing.start_time <= now <= mailing.end_time):
         raise ValueError(f"Рассылку можно сделать не раньше {mailing.start_time} и не позже {mailing.end_time}")
 
+    if not mailing.is_enabled:
+        raise ValueError("Рассылка отключена менеджером.")
+
     attempts = []
     message = mailing.message
 

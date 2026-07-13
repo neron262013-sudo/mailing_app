@@ -2,14 +2,19 @@ import secrets
 
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic import CreateView, ListView
 from django.core.mail import send_mail
+from django.contrib.auth import get_user_model
+from django.views import View
+
 
 from users.forms import UserRegisterForm
-from users.models import User
+from mailing.mixins import ManagerRequiredMixin
 
 from django.conf import settings
 
+
+User = get_user_model()
 
 
 class UserCreateView(CreateView):
@@ -44,3 +49,21 @@ def email_verification(email_token):
     user.email_token = None
     user.save()
     return redirect(reverse('users:login'))
+
+
+class UserListView(ManagerRequiredMixin, ListView):
+    model = User
+    template_name = "users/user_list.html"
+    context_object_name = "users"
+
+
+class UserBlockView(ManagerRequiredMixin, View):
+
+    def post(self, request, pk):
+        user = get_object_or_404(User, pk=pk)
+
+        if not user.is_superuser:
+            user.is_active = not user.is_active
+            user.save(update_fields=["is_active"])
+
+        return redirect("users:user_list")

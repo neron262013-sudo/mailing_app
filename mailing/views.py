@@ -11,6 +11,8 @@ from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
 from mailing.services import send_mailing, get_main_statistics, get_user_statistics, clear_statistics_cache
 
+from mailing.mixins import ManagerRequiredMixin
+
 
 class RecipientListView(LoginRequiredMixin, ListView):
     model = Recipient
@@ -19,9 +21,9 @@ class RecipientListView(LoginRequiredMixin, ListView):
     ordering = ("id",)
 
     def get_queryset(self):
-        return Recipient.objects.filter(
-            owner=self.request.user
-        )
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=self.request.user)
 
 
 class RecipientCreateView(LoginRequiredMixin, CreateView):
@@ -45,6 +47,8 @@ class RecipientDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'recipient'
 
     def get_queryset(self):
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
         return Recipient.objects.filter(owner=self.request.user)
 
 
@@ -81,6 +85,8 @@ class MessageListView(LoginRequiredMixin, ListView):
     ordering = ("id",)
 
     def get_queryset(self):
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
         return Message.objects.filter(owner=self.request.user)
 
 
@@ -103,6 +109,8 @@ class MessageDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'message'
 
     def get_queryset(self):
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
         return Message.objects.filter(owner=self.request.user)
 
 
@@ -138,6 +146,8 @@ class MailingListView(LoginRequiredMixin, ListView):
     ordering = ("id",)
 
     def get_queryset(self):
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
         return Mailing.objects.filter(owner=self.request.user)
 
 
@@ -167,6 +177,8 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
         return obj
 
     def get_queryset(self):
+        if self.request.user.is_manager:
+            return Recipient.objects.all()
         return Mailing.objects.filter(owner=self.request.user)
 
 

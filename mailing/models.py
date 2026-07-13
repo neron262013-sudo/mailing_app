@@ -38,6 +38,7 @@ class Mailing(models.Model):
     message = models.ForeignKey(Message, verbose_name="Сообщение", on_delete=models.CASCADE)
     recipients = models.ManyToManyField(Recipient, verbose_name="Получатели")
     owner = models.ForeignKey(User, verbose_name="Владелец", on_delete=models.CASCADE)
+    is_enabled = models.BooleanField(default=True, verbose_name="Рассылка включена")
 
     def __str__(self):
         return f"Рассылка: {self.message.subject}"
