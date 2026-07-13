@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 
 from mailing.models import Mailing
 from mailing.mixins import ManagerRequiredMixin
+from mailing.services import clear_statistics_cache
 
 
 class ManagerMailingListView(LoginRequiredMixin, ManagerRequiredMixin, ListView):
@@ -21,5 +22,6 @@ class MailingToggleStatusView(LoginRequiredMixin, ManagerRequiredMixin, View):
         mailing.is_enabled = not mailing.is_enabled
         mailing.save(update_fields=["is_enabled"])
 
+        clear_statistics_cache(request.user)
+
         return redirect("mailing:mailing_detail", pk=pk)
-    

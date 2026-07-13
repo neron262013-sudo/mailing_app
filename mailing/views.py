@@ -11,8 +11,6 @@ from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
 from mailing.services import send_mailing, get_main_statistics, get_user_statistics, clear_statistics_cache
 
-from mailing.mixins import ManagerRequiredMixin
-
 
 class RecipientListView(LoginRequiredMixin, ListView):
     model = Recipient
@@ -86,7 +84,7 @@ class MessageListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         if self.request.user.is_manager:
-            return Recipient.objects.all()
+            return Message.objects.all()
         return Message.objects.filter(owner=self.request.user)
 
 
@@ -110,7 +108,7 @@ class MessageDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         if self.request.user.is_manager:
-            return Recipient.objects.all()
+            return Message.objects.all()
         return Message.objects.filter(owner=self.request.user)
 
 
@@ -147,7 +145,7 @@ class MailingListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         if self.request.user.is_manager:
-            return Recipient.objects.all()
+            return Mailing.objects.all()
         return Mailing.objects.filter(owner=self.request.user)
 
 
@@ -178,7 +176,7 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         if self.request.user.is_manager:
-            return Recipient.objects.all()
+            return Mailing.objects.all()
         return Mailing.objects.filter(owner=self.request.user)
 
 
@@ -226,6 +224,7 @@ class MailingSendView(LoginRequiredMixin, View):
 
         return redirect("mailing:mailing_detail", pk=pk)
 
+
 @method_decorator(cache_control(max_age=60), name="dispatch")
 class HomeView(TemplateView):
     template_name = "home.html"
@@ -234,6 +233,7 @@ class HomeView(TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(get_main_statistics())
         return context
+
 
 @method_decorator(cache_control(max_age=60), name="dispatch")
 class StatisticsView(LoginRequiredMixin, TemplateView):
