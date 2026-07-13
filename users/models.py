@@ -19,6 +19,7 @@ class User(AbstractUser):
         default=False,
         verbose_name="Email подтвержден"
     )
+    is_manager = models.BooleanField(default=False, verbose_name="Менеджер")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

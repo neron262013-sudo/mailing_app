@@ -103,19 +103,20 @@ def get_main_statistics():
     return statistics
 
 
-def get_user_statistics():
+def get_user_statistics(user):
     """
     Возвращает статистику по рассылкам.
     """
 
-    cached_statistics = cache.get("user_statistics")
+    cache_key = f"user_statistics_{user.pk}"
+    cached_statistics = cache.get(cache_key)
 
     if cached_statistics is not None:
         return cached_statistics
 
-    successful_attempts = MailingAttempt.objects.filter(status="Успешно").count()
+    successful_attempts = MailingAttempt.objects.filter(mailing__owner=user, status="Успешно").count()
 
-    failed_attempts = MailingAttempt.objects.filter(status="Не успешно").count()
+    failed_attempts = MailingAttempt.objects.filter(mailing__owner=user, status="Не успешно").count()
 
     sent_messages = successful_attempts # Количество отправленных сообщений равно количеству успешных попыток.
 
@@ -126,7 +127,7 @@ def get_user_statistics():
     }
 
     cache.set(
-        "user_statistics",
+        cache_key,
         statistics,
         60 * 5
     )
@@ -134,10 +135,10 @@ def get_user_statistics():
     return statistics
 
 
-def clear_statistics_cache():
+def clear_statistics_cache(user):
     """
     Очищает кэш статистики.
     """
 
     cache.delete("main_statistics")
-    cache.delete("user_statistics")
+    cache.delete(f"user_statistics_{user.pk}")

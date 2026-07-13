@@ -1,11 +1,14 @@
 from django.db import models
 from django.utils import timezone
 
+from users.models import User
+
 
 class Recipient(models.Model):
     email = models.EmailField(max_length=200, verbose_name="Почта", help_text="Укажите почту", unique=True)
     full_name = models.CharField(max_length=100, verbose_name="ФИО", help_text="Укажите ваши ФИО")
     comment = models.TextField(verbose_name="Комментарий", help_text="Оставьте комментарий", null=True, blank=True)
+    owner = models.ForeignKey(User, verbose_name="Владелец", on_delete=models.CASCADE)
 
     def __str__(self):
         return self.email
@@ -18,6 +21,7 @@ class Recipient(models.Model):
 class Message(models.Model):
     subject = models.CharField(max_length=100, verbose_name="Тема", help_text="Укажите тему сообщения")
     body = models.TextField(verbose_name="Сообщение", help_text="Введите ваше сообщение")
+    owner = models.ForeignKey(User, verbose_name="Владелец", on_delete=models.CASCADE)
 
     def __str__(self):
         return self.subject
@@ -33,6 +37,7 @@ class Mailing(models.Model):
     status = models.CharField(max_length=50, verbose_name="Статус рассылки", help_text="Укажите статус рассылки", default="Создана")
     message = models.ForeignKey(Message, verbose_name="Сообщение", on_delete=models.CASCADE)
     recipients = models.ManyToManyField(Recipient, verbose_name="Получатели")
+    owner = models.ForeignKey(User, verbose_name="Владелец", on_delete=models.CASCADE)
 
     def __str__(self):
         return f"Рассылка: {self.message.subject}"

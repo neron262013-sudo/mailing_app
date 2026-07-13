@@ -18,6 +18,11 @@ class RecipientListView(LoginRequiredMixin, ListView):
     context_object_name = 'recipients'
     ordering = ("id",)
 
+    def get_queryset(self):
+        return Recipient.objects.filter(
+            owner=self.request.user
+        )
+
 
 class RecipientCreateView(LoginRequiredMixin, CreateView):
     model = Recipient
@@ -25,8 +30,9 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
     template_name = 'recipient_form.html'
 
     def form_valid(self, form):
+        form.instance.owner = self.request.user
         response = super().form_valid(form)
-        clear_statistics_cache()
+        clear_statistics_cache(self.request.user)
         return response
 
     def get_success_url(self):
@@ -38,6 +44,9 @@ class RecipientDetailView(LoginRequiredMixin, DetailView):
     template_name = 'recipient_detail.html'
     context_object_name = 'recipient'
 
+    def get_queryset(self):
+        return Recipient.objects.filter(owner=self.request.user)
+
 
 class RecipientUpdateView(LoginRequiredMixin, UpdateView):
     model = Recipient
@@ -47,6 +56,9 @@ class RecipientUpdateView(LoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse("mailing:recipient_detail", args=[self.object.pk])
 
+    def get_queryset(self):
+        return Recipient.objects.filter(owner=self.request.user)
+
 
 class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     model = Recipient
@@ -55,8 +67,11 @@ class RecipientDeleteView(LoginRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        clear_statistics_cache()
+        clear_statistics_cache(self.request.user)
         return response
+
+    def get_queryset(self):
+        return Recipient.objects.filter(owner=self.request.user)
 
 
 class MessageListView(LoginRequiredMixin, ListView):
@@ -65,11 +80,18 @@ class MessageListView(LoginRequiredMixin, ListView):
     context_object_name = 'messages'
     ordering = ("id",)
 
+    def get_queryset(self):
+        return Message.objects.filter(owner=self.request.user)
+
 
 class MessageCreateView(LoginRequiredMixin, CreateView):
     model = Message
     template_name = 'message_form.html'
     form_class = MessageForm
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
     def get_success_url(self):
         return reverse("mailing:message_detail", args=[self.object.pk])
@@ -80,6 +102,9 @@ class MessageDetailView(LoginRequiredMixin, DetailView):
     template_name = 'message_detail.html'
     context_object_name = 'message'
 
+    def get_queryset(self):
+        return Message.objects.filter(owner=self.request.user)
+
 
 class MessageUpdateView(LoginRequiredMixin, UpdateView):
     model = Message
@@ -89,11 +114,21 @@ class MessageUpdateView(LoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse("mailing:message_detail", args=[self.object.pk])
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+    def get_queryset(self):
+        return Message.objects.filter(owner=self.request.user)
+
 
 class MessageDeleteView(LoginRequiredMixin, DeleteView):
     model = Message
     template_name = 'message_confirm_delete.html'
     success_url = reverse_lazy('mailing:message_list')
+
+    def get_queryset(self):
+        return Message.objects.filter(owner=self.request.user)
 
 
 class MailingListView(LoginRequiredMixin, ListView):
@@ -102,6 +137,9 @@ class MailingListView(LoginRequiredMixin, ListView):
     context_object_name = 'mailings'
     ordering = ("id",)
 
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)
+
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
     model = Mailing
@@ -109,8 +147,9 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     template_name = 'mailing_form.html'
 
     def form_valid(self, form):
+        form.instance.owner = self.request.user
         response = super().form_valid(form)
-        clear_statistics_cache()
+        clear_statistics_cache(self.request.user)
         return response
 
     def get_success_url(self):
@@ -127,6 +166,9 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
         obj.update_status()
         return obj
 
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)
+
 
 class MailingUpdateView(LoginRequiredMixin, UpdateView):
     model = Mailing
@@ -134,12 +176,16 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
     template_name = 'mailing_form.html'
 
     def form_valid(self, form):
+        form.instance.owner = self.request.user
         response = super().form_valid(form)
-        clear_statistics_cache()
+        clear_statistics_cache(self.request.user)
         return response
 
     def get_success_url(self):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
+
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)
 
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
@@ -149,13 +195,16 @@ class MailingDeleteView(LoginRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        clear_statistics_cache()
+        clear_statistics_cache(self.request.user)
         return response
+
+    def get_queryset(self):
+        return Mailing.objects.filter(owner=self.request.user)
 
 
 class MailingSendView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        mailing = get_object_or_404(Mailing, pk=pk)
+        mailing = get_object_or_404(Mailing, pk=pk, owner=request.user)
 
         try:
             send_mailing(mailing)
@@ -180,5 +229,5 @@ class StatisticsView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(get_user_statistics())
+        context.update(get_user_statistics(self.request.user))
         return context
