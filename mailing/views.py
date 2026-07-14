@@ -42,7 +42,7 @@ class RecipientCreateView(LoginRequiredMixin, CreateView):
 
 class RecipientDetailView(LoginRequiredMixin, DetailView):
     model = Recipient
-    template_name = 'recipient_detail.html'
+    template_name = 'mailing/recipient_detail.html'
     context_object_name = 'recipient'
 
     def get_queryset(self):
@@ -65,7 +65,7 @@ class RecipientUpdateView(LoginRequiredMixin, UpdateView):
 
 class RecipientDeleteView(LoginRequiredMixin, DeleteView):
     model = Recipient
-    template_name = 'recipient_confirm_delete.html'
+    template_name = 'mailing/recipient_confirm_delete.html'
     success_url = reverse_lazy('mailing:recipient_list')
 
     def form_valid(self, form):
@@ -306,6 +306,15 @@ class ManagerUserToggleView(LoginRequiredMixin, View):
             messages.error(
                 request,
                 "Нельзя заблокировать самого себя."
+            )
+            return redirect(
+                "mailing:manager_user_list"
+            )
+
+        if user.is_superuser or user.is_manager:
+            messages.error(
+                request,
+                "Нельзя заблокировать администратора или менеджера."
             )
             return redirect(
                 "mailing:manager_user_list"
