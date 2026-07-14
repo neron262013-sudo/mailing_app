@@ -21,7 +21,7 @@ User = get_user_model()
 class UserCreateView(CreateView):
     template_name = 'users/register.html'
     form_class = UserRegisterForm
-    success_url = reverse_lazy('users:login')
+    success_url = reverse_lazy('users:email_verify_notice')
 
     def form_valid(self, form):
         user = form.save(commit=False)
@@ -43,7 +43,7 @@ class UserCreateView(CreateView):
         return super().form_valid(form)
 
 
-def email_verification(email_token):
+def email_verification(request, email_token):
     user = get_object_or_404(User, email_token=email_token)
     user.is_verified = True
     user.is_active = True
@@ -78,4 +78,3 @@ class UserLoginView(LoginView):
             return redirect("mailing:home")
 
         return super().dispatch(request, *args, **kwargs)
-    

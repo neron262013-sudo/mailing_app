@@ -3,6 +3,7 @@ from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from django.views.decorators.cache import never_cache
 from django.utils.decorators import method_decorator
+from django.views.generic import TemplateView
 
 from users.apps import UsersConfig
 from users.views import UserCreateView, email_verification, UserLoginView
@@ -43,4 +44,11 @@ urlpatterns = [
     path("reset/done/",
          auth_views.PasswordResetCompleteView.as_view(template_name="users/password_reset_complete.html"),
          name="password_reset_complete"),
+    path(
+        "email-verify-notice/",
+        TemplateView.as_view(
+            template_name="users/email_verify_notice.html"
+        ),
+        name="email_verify_notice",
+    ),
 ]
