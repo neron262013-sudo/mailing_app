@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
 {% include 'includes/inc_menu.html' %}
 
@@ -46,8 +46,14 @@
 </div>
 
 
+<main class="flex-grow-1">
+
 {% block content %}
 {% endblock %}
+
+</main>
+
+<footer class="py-4 mt-5">
 
 
 <footer class="pt-4 my-md-5 pt-md-5 border-top">

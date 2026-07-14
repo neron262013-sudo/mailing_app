@@ -10,6 +10,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from mailing.models import Recipient, Message, Mailing
 from mailing.forms import RecipientForm, MessageForm, MailingForm
 from mailing.services import send_mailing, get_main_statistics, get_user_statistics, clear_statistics_cache
+from users.models import User
 
 
 class RecipientListView(LoginRequiredMixin, ListView):
@@ -223,6 +224,110 @@ class MailingSendView(LoginRequiredMixin, View):
             messages.error(request, str(error))
 
         return redirect("mailing:mailing_detail", pk=pk)
+
+
+class ManagerMailingListView(LoginRequiredMixin, ListView):
+    model = Mailing
+    template_name = "mailing/manager_mailing_list.html"
+    context_object_name = "mailings"
+
+    def get_queryset(self):
+        if not self.request.user.is_manager:
+            return Mailing.objects.none()
+
+        return Mailing.objects.all()
+
+
+class MailingToggleStatusView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+        if not request.user.is_manager:
+            messages.error(
+                request,
+                "Нет доступа."
+            )
+            return redirect("mailing:mailing_list")
+
+        mailing = get_object_or_404(
+            Mailing,
+            pk=pk
+        )
+
+        mailing.is_enabled = not mailing.is_enabled
+        mailing.save()
+
+        clear_statistics_cache(mailing.owner)
+
+        if mailing.is_enabled:
+            messages.success(
+                request,
+                "Рассылка включена."
+            )
+        else:
+            messages.success(
+                request,
+                "Рассылка отключена."
+            )
+
+        return redirect(
+            "mailing:manager_mailing_list"
+        )
+
+
+class ManagerUserListView(LoginRequiredMixin, ListView):
+    model = User
+    template_name = "mailing/manager_user_list.html"
+    context_object_name = "users"
+
+    def get_queryset(self):
+        if not self.request.user.is_manager:
+            return User.objects.none()
+
+        return User.objects.all()
+
+
+class ManagerUserToggleView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+
+        if not request.user.is_manager:
+            messages.error(
+                request,
+                "Нет доступа."
+            )
+            return redirect("mailing:home")
+
+        user = get_object_or_404(
+            User,
+            pk=pk
+        )
+
+        if user == request.user:
+            messages.error(
+                request,
+                "Нельзя заблокировать самого себя."
+            )
+            return redirect(
+                "mailing:manager_user_list"
+            )
+
+        user.is_active = not user.is_active
+        user.save()
+
+        if user.is_active:
+            messages.success(
+                request,
+                f"Пользователь {user.email} разблокирован."
+            )
+        else:
+            messages.success(
+                request,
+                f"Пользователь {user.email} заблокирован."
+            )
+
+        return redirect(
+            "mailing:manager_user_list"
+        )
 
 
 @method_decorator(cache_control(max_age=60), name="dispatch")
