@@ -1,15 +1,18 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
+from django.views.decorators.cache import never_cache
+from django.utils.decorators import method_decorator
 
 from users.apps import UsersConfig
-from users.views import UserCreateView, email_verification
+from users.views import UserCreateView, email_verification, UserLoginView
 from users.forms import UserLoginForm, UserPasswordResetForm
 
 app_name = UsersConfig.name
 
 urlpatterns = [
-    path("login/", LoginView.as_view(template_name="users/login.html", authentication_form=UserLoginForm, ),
+    path("login/",
+         never_cache(UserLoginView.as_view(template_name="users/login.html", authentication_form=UserLoginForm, )),
          name="login"),
     path("logout/", LogoutView.as_view(next_page=reverse_lazy("users:login")), name="logout"),
     path("register/", UserCreateView.as_view(), name="register"),

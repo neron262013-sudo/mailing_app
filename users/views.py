@@ -6,6 +6,7 @@ from django.views.generic import CreateView, ListView
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model
 from django.views import View
+from django.contrib.auth.views import LoginView
 
 
 from users.forms import UserRegisterForm
@@ -67,3 +68,14 @@ class UserBlockView(ManagerRequiredMixin, View):
             user.save(update_fields=["is_active"])
 
         return redirect("users:user_list")
+
+
+class UserLoginView(LoginView):
+    template_name = "users/login.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("mailing:home")
+
+        return super().dispatch(request, *args, **kwargs)
+    
