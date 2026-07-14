@@ -9,31 +9,46 @@ from mailing.models import Recipient, Message, Mailing
 class StyleFormMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         for field_name, field in self.fields.items():
             if isinstance(field, BooleanField):
                 field.widget.attrs["class"] = "form-check-input"
             else:
                 field.widget.attrs["class"] = "form-control"
+                field.widget.attrs["placeholder"] = field.label
 
 
 class RecipientForm(StyleFormMixin, ModelForm):
-
     class Meta:
         model = Recipient
-        fields = '__all__'
+        fields = "__all__"
+        labels = {
+            "email": "Email",
+            "full_name": "ФИО",
+            "comment": "Комментарий",
+        }
 
 
 class MessageForm(StyleFormMixin, ModelForm):
-
     class Meta:
         model = Message
-        fields = '__all__'
+        fields = "__all__"
+        labels = {
+            "subject": "Тема письма",
+            "body": "Тело письма",
+        }
 
 
 class MailingForm(StyleFormMixin, ModelForm):
     class Meta:
         model = Mailing
         exclude = ["status"]
+        labels = {
+            "start_time": "Дата начала",
+            "end_time": "Дата окончания",
+            "message": "Сообщение",
+            "recipients": "Получатели",
+        }
 
     def clean(self):
         cleaned_data = super().clean()
