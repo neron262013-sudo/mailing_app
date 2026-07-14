@@ -323,6 +323,8 @@ class ManagerUserToggleView(LoginRequiredMixin, View):
         user.is_active = not user.is_active
         user.save()
 
+        clear_statistics_cache(user)
+
         if user.is_active:
             messages.success(
                 request,
