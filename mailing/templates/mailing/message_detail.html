@@ -1,0 +1,54 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Сообщение
+{% endblock %}
+
+{% block page_description %}
+Просмотр сообщения
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <h3>
+                {{ message.subject }}
+            </h3>
+
+
+            <hr>
+
+
+            <p>
+                {{ message.body }}
+            </p>
+
+
+            <div class="d-flex gap-2 mt-4">
+
+                <a href="{% url 'mailing:message_update' message.pk %}"
+                   class="btn btn-outline-secondary">
+                    Изменить
+                </a>
+
+
+                <a href="{% url 'mailing:message_delete' message.pk %}"
+                   class="btn btn-outline-danger">
+                    Удалить
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

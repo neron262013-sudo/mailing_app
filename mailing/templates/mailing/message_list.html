@@ -1,0 +1,84 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Сообщения
+{% endblock %}
+
+{% block page_description %}
+Управление сообщениями для рассылок
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between mb-4">
+        <h3>Сообщения</h3>
+
+        <a href="{% url 'mailing:message_create' %}"
+           class="btn btn-primary">
+            Создать сообщение
+        </a>
+    </div>
+
+
+    <div class="row">
+
+        {% for message in messages %}
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        {{ message.subject }}
+                    </h5>
+
+
+                    <p>
+                        {{ message.body|truncatechars:150 }}
+                    </p>
+
+
+                    <div class="d-flex gap-2">
+
+                        <a href="{% url 'mailing:message_detail' message.pk %}"
+                           class="btn btn-outline-primary">
+                            Подробнее
+                        </a>
+
+                        <a href="{% url 'mailing:message_update' message.pk %}"
+                           class="btn btn-outline-secondary">
+                            Изменить
+                        </a>
+
+                        <a href="{% url 'mailing:message_delete' message.pk %}"
+                           class="btn btn-outline-danger">
+                            Удалить
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% empty %}
+
+        <div class="alert alert-info">
+            Сообщений пока нет.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
