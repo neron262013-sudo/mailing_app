@@ -10,8 +10,11 @@ from mailing.services import clear_statistics_cache
 
 class ManagerMailingListView(LoginRequiredMixin, ManagerRequiredMixin, ListView):
     model = Mailing
-    template_name = "manager/mailing_list.html"
+    template_name = "mailing/manager_mailing_list.html"
     context_object_name = "mailings"
+
+    def get_queryset(self):
+        return Mailing.objects.all()
 
 
 class MailingToggleStatusView(LoginRequiredMixin, ManagerRequiredMixin, View):
@@ -22,6 +25,6 @@ class MailingToggleStatusView(LoginRequiredMixin, ManagerRequiredMixin, View):
         mailing.is_enabled = not mailing.is_enabled
         mailing.save(update_fields=["is_enabled"])
 
-        clear_statistics_cache(request.user)
+        clear_statistics_cache(mailing.owner)
 
-        return redirect("mailing:mailing_detail", pk=pk)
+        return redirect("mailing:manager_mailing_list")

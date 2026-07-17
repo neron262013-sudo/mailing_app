@@ -21,7 +21,7 @@ class StyleFormMixin:
 class RecipientForm(StyleFormMixin, ModelForm):
     class Meta:
         model = Recipient
-        fields = "__all__"
+        exclude = ["owner"]
         labels = {
             "email": "Email",
             "full_name": "ФИО",
@@ -32,7 +32,7 @@ class RecipientForm(StyleFormMixin, ModelForm):
 class MessageForm(StyleFormMixin, ModelForm):
     class Meta:
         model = Message
-        fields = "__all__"
+        exclude = ["owner"]
         labels = {
             "subject": "Тема письма",
             "body": "Тело письма",
@@ -42,7 +42,7 @@ class MessageForm(StyleFormMixin, ModelForm):
 class MailingForm(StyleFormMixin, ModelForm):
     class Meta:
         model = Mailing
-        exclude = ["status"]
+        exclude = ["status", "owner"]
         labels = {
             "start_time": "Дата начала",
             "end_time": "Дата окончания",

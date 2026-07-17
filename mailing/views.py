@@ -164,6 +164,19 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     def get_success_url(self):
         return reverse("mailing:mailing_detail", args=[self.object.pk])
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+
+        if not self.request.user.is_manager:
+            form.fields["message"].queryset = Message.objects.filter(
+                owner=self.request.user
+            )
+            form.fields["recipients"].queryset = Recipient.objects.filter(
+                owner=self.request.user
+            )
+
+        return form
+
 
 class MailingDetailView(LoginRequiredMixin, DetailView):
     model = Mailing
@@ -197,6 +210,19 @@ class MailingUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_queryset(self):
         return Mailing.objects.filter(owner=self.request.user)
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+
+        if not self.request.user.is_manager:
+            form.fields["message"].queryset = Message.objects.filter(
+                owner=self.request.user
+            )
+            form.fields["recipients"].queryset = Recipient.objects.filter(
+                owner=self.request.user
+            )
+
+        return form
 
 
 class MailingDeleteView(LoginRequiredMixin, DeleteView):
