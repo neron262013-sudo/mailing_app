@@ -1,0 +1,119 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Рассылки
+{% endblock %}
+
+{% block page_description %}
+Управление вашими рассылками
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between mb-4">
+        <h3>Список рассылок</h3>
+
+        <a href="{% url 'mailing:mailing_create' %}"
+           class="btn btn-primary">
+            Создать рассылку
+        </a>
+    </div>
+
+
+    <div class="row">
+
+        {% for mailing in mailings %}
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        {{ mailing.message.subject }}
+                    </h5>
+
+
+                    <p>
+                        <strong>Начало:</strong>
+                        {{ mailing.start_time }}
+                    </p>
+
+
+                    <p>
+                        <strong>Окончание:</strong>
+                        {{ mailing.end_time }}
+                    </p>
+
+
+                    <p>
+                        <strong>Статус:</strong>
+
+                        {% if mailing.status == "Запущена" %}
+                            <span class="badge bg-success">
+                                {{ mailing.status }}
+                            </span>
+
+                        {% elif mailing.status == "Завершена" %}
+                            <span class="badge bg-secondary">
+                                {{ mailing.status }}
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-primary">
+                                {{ mailing.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+
+                    <p>
+                        <strong>Получателей:</strong>
+                        {{ mailing.recipients.count }}
+                    </p>
+
+
+                    <div class="d-flex gap-2">
+
+                        <a href="{% url 'mailing:mailing_detail' mailing.pk %}"
+                           class="btn btn-outline-primary">
+                            Подробнее
+                        </a>
+
+                        <a href="{% url 'mailing:mailing_update' mailing.pk %}"
+                           class="btn btn-outline-secondary">
+                            Изменить
+                        </a>
+
+                        <a href="{% url 'mailing:mailing_delete' mailing.pk %}"
+                           class="btn btn-outline-danger">
+                            Удалить
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="alert alert-info">
+            Рассылок пока нет.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Статистика
+{% endblock %}
+
+{% block page_description %}
+Статистика ваших рассылок
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Отправлено сообщений
+                    </h5>
+
+                    <h2>
+                        {{ sent_messages }}
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Успешные отправки
+                    </h5>
+
+                    <h2 class="text-success">
+                        {{ successful_attempts }}
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Неуспешные отправки
+                    </h5>
+
+                    <h2 class="text-danger">
+                        {{ failed_attempts }}
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="card mt-3">
+
+        <div class="card-body">
+
+            <h4>
+                Отчет по рассылкам
+            </h4>
+
+            <p class="mt-3">
+                Всего выполнено попыток отправки:
+                <strong>
+                    {{ successful_attempts|add:failed_attempts }}
+                </strong>
+            </p>
+
+            <p>
+                Процент успешных отправок:
+
+                {% if successful_attempts|add:failed_attempts > 0 %}
+
+                    <strong>
+                        {% widthratio successful_attempts successful_attempts|add:failed_attempts 100 %}%
+                    </strong>
+
+                {% else %}
+
+                    <strong>
+                        0%
+                    </strong>
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

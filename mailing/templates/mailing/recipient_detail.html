@@ -1,0 +1,60 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Получатель
+{% endblock %}
+
+{% block page_description %}
+Информация о клиенте
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="card-body">
+
+            <h3>
+                {{ recipient.full_name }}
+            </h3>
+
+
+            <p>
+                <strong>Email:</strong>
+                {{ recipient.email }}
+            </p>
+
+
+            <p>
+                <strong>Комментарий:</strong>
+            </p>
+
+            <p>
+                {{ recipient.comment|default:"Нет комментария" }}
+            </p>
+
+
+            <div class="d-flex gap-2">
+
+                <a href="{% url 'mailing:recipient_update' recipient.pk %}"
+                   class="btn btn-outline-secondary">
+                    Изменить
+                </a>
+
+
+                <a href="{% url 'mailing:recipient_delete' recipient.pk %}"
+                   class="btn btn-outline-danger">
+                    Удалить
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

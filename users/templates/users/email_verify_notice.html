@@ -1,0 +1,46 @@
+{% extends 'mailing/base.html' %}
+
+{% block page_title %}
+Проверьте почту
+{% endblock %}
+
+{% block page_description %}
+Подтверждение регистрации
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card">
+                <div class="card-body text-center">
+
+                    <h3 class="mb-3">
+                        Регистрация завершена
+                    </h3>
+
+                    <p>
+                        На вашу электронную почту отправлено письмо
+                        с ссылкой для подтверждения аккаунта.
+                    </p>
+
+                    <p>
+                        Перейдите по ссылке из письма,
+                        после чего вы сможете войти в систему.
+                    </p>
+
+                    <a href="{% url 'users:login' %}"
+                       class="btn btn-primary">
+                        Перейти ко входу
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
